@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIM Asy-Syifa - Sistem Informasi Masjid</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        'islamic-green': '#064e3b',
+                        'islamic-emerald': '#047857',
+                        'islamic-light': '#f0fdf4',
+                        'islamic-gold': '#b45309',
+                        'islamic-yellow': '#f59e0b'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #047857; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #064e3b; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeEffect 0.4s ease-in-out; }
+        @keyframes fadeEffect { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .marquee-container { overflow: hidden; white-space: nowrap; position: relative; }
+        .marquee-content { display: inline-block; animation: marquee 25s linear infinite; }
+        .marquee-content:hover { animation-play-state: paused; }
+        @keyframes marquee { 0% { transform: translate3d(100%, 0, 0); } 100% { transform: translate3d(-100%, 0, 0); } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col antialiased">
+
+    <!-- Toast & Dialog Overlay System -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <div id="confirm-modal" class="fixed inset-0 bg-black/50 z-[100] hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl transform transition-all scale-95">
+            <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center text-red-600 text-xl mb-4">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900" id="confirm-title">Konfirmasi Hapus</h3>
+            <p class="text-slate-600 mt-2 text-sm" id="confirm-message">Apakah Anda yakin ingin menghapus data ini secara permanen?</p>
+            <div class="mt-6 flex justify-end gap-3">
+                <button id="confirm-cancel-btn" class="px-4 py-2 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Batal</button>
+                <button id="confirm-ok-btn" class="px-4 py-2 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-xl transition">Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Header -->
+    <header class="bg-gradient-to-r from-islamic-green to-islamic-emerald text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="backToHome()">
+                <div class="bg-white/10 p-2.5 rounded-2xl border border-white/20">
+                    <i class="fas fa-mosque text-3xl text-islamic-yellow"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black tracking-tight flex items-center gap-1.5">SIM ASY-SYIFA <span class="text-xs bg-islamic-yellow text-islamic-green px-2 py-0.5 rounded-full font-bold">V2.2</span></h1>
+                    <p class="text-xs text-emerald-200 font-medium tracking-wide">Sistem Informasi Masjid Asy-Syifa</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="text-right hidden md:block">
+                    <p id="header-gregorian" class="text-xs text-emerald-100 font-semibold">Memuat Tanggal...</p>
+                    <p id="header-hijri" class="text-sm text-islamic-yellow font-bold">Memuat Kalender Hijriyah...</p>
+                </div>
+                <div class="h-8 w-[1px] bg-white/20 hidden md:block"></div>
+                
+                <button id="auth-btn" onclick="toggleAuthView()" class="bg-white/10 hover:bg-white/20 text-white font-bold text-sm px-4 py-2.5 rounded-xl border border-white/20 flex items-center gap-2 transition active:scale-95">
+                    <i class="fas fa-sign-in-alt text-islamic-yellow"></i>
+                    <span>Portal DKM</span>
+                </button>
+                <button id="logout-btn" onclick="logoutAdmin()" class="bg-red-600 hover:bg-red-700 text-white font-bold text-sm px-4 py-2.5 rounded-xl flex items-center gap-2 transition hidden active:scale-95">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Keluar Admin</span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Running Text Banner -->
+        <div class="bg-islamic-gold/90 text-white text-xs sm:text-sm py-2 px-4 flex items-center font-semibold border-t border-white/10 shadow-inner">
+            <div class="flex items-center gap-1 bg-white/20 px-2 py-1 rounded text-[10px] uppercase font-black mr-3 shadow-sm animate-pulse shrink-0">
+                <i class="fas fa-broadcast-tower"></i> Info Utama
+            </div>
+            <div class="marquee-container flex-1">
+                <div id="running-text" class="marquee-content">Menghubungkan ke database utama...</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Public Facing Portal -->
+    <div id="public-portal" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full flex flex-col gap-8">
+        
+        <!-- Hero Information Section -->
+        <div class="bg-gradient-to-br from-white to-islamic-light/30 border border-emerald-100 rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col lg:flex-row justify-between items-center gap-8">
+            <div class="space-y-4 max-w-2xl text-center lg:text-left">
+                <span class="bg-islamic-emerald/10 text-islamic-emerald text-xs font-bold tracking-wider uppercase px-3 py-1 rounded-full">Selamat Datang Jamaah</span>
+                <h2 id="pub-masjid-name" class="text-3xl sm:text-4xl font-extrabold text-slate-900 leading-tight">Masjid Jami Asy-Syifa</h2>
+                <p id="pub-masjid-alamat" class="text-slate-600 text-sm sm:text-base leading-relaxed">Mencari alamat masjid...</p>
+                <div class="flex flex-wrap justify-center lg:justify-start gap-4 pt-2">
+                    <div class="bg-white border border-slate-100 rounded-2xl px-4 py-3 flex items-center gap-3 shadow-sm">
+                        <i class="fas fa-bullseye text-2xl text-islamic-emerald"></i>
+                        <div>
+                            <h4 class="text-xs text-slate-400 font-bold">Visi</h4>
+                            <p id="pub-masjid-visi" class="text-xs font-semibold text-slate-800">Menghidupkan ibadah & kebersamaan umat.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white border border-slate-100 rounded-2xl px-4 py-3 flex items-center gap-3 shadow-sm">
+                        <i class="fas fa-compass text-2xl text-islamic-yellow"></i>
+                        <div>
+                            <h4 class="text-xs text-slate-400 font-bold">Misi</h4>
+                            <p id="pub-masjid-misi" class="text-xs font-semibold text-slate-800">Melayani dakwah & sosial kemanusiaan.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="w-full lg:w-96 bg-white border border-slate-100 rounded-2xl p-6 shadow-md shrink-0">
+                <h3 class="text-sm font-bold text-slate-500 mb-4 tracking-wider uppercase flex items-center gap-2"><i class="fas fa-clock text-islamic-emerald"></i> Waktu Shalat & Iqamah (Ujungberung)</h3>
+                <div class="grid grid-cols-2 gap-3" id="pub-shalat-grid">
+                    <div class="bg-slate-50 rounded-xl p-3 text-center animate-pulse"><div class="h-4 bg-slate-200 rounded w-16 mx-auto mb-2"></div><div class="h-6 bg-slate-300 rounded w-12 mx-auto"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Public Navigation Tabs -->
+        <div class="border-b border-slate-200 flex flex-wrap gap-2 overflow-x-auto pb-px font-semibold">
+            <button onclick="switchPublicTab('pub-info')" id="btn-pub-info" class="pub-tab-btn px-5 py-3 text-sm text-islamic-emerald border-b-2 border-islamic-emerald">Kegiatan & Pengumuman</button>
+            <button onclick="switchPublicTab('pub-pengurus')" id="btn-pub-pengurus" class="pub-tab-btn px-5 py-3 text-sm text-slate-500 hover:text-slate-800 border-b-2 border-transparent">Pengurus & DKM</button>
+            <button onclick="switchPublicTab('pub-quran')" id="btn-pub-quran" class="pub-tab-btn px-5 py-3 text-sm text-slate-500 hover:text-slate-800 border-b-2 border-transparent">Quran & Hadits Pilihan</button>
+            <button onclick="switchPublicTab('pub-khotib')" id="btn-pub-khotib" class="pub-tab-btn px-5 py-3 text-sm text-slate-500 hover:text-slate-800 border-b-2 border-transparent">Jadwal Khotib</button>
+            <button onclick="switchPublicTab('pub-kas')" id="btn-pub-kas" class="pub-tab-btn px-5 py-3 text-sm text-slate-500 hover:text-slate-800 border-b-2 border-transparent">Kas Masjid & Keuangan</button>
+            <button onclick="switchPublicTab('pub-galeri')" id="btn-pub-galeri" class="pub-tab-btn px-5 py-3 text-sm text-slate-500 hover:text-slate-800 border-b-2 border-transparent">Galeri Media</button>
+        </div>
+
+        <!-- Tab contents -->
+        <div id="pub-info" class="pub-tab-content active space-y-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Pinned Announcement Column -->
+                <div class="lg:col-span-2 space-y-6">
+                    <h3 class="text-xl font-extrabold text-slate-900 flex items-center gap-2"><i class="fas fa-bullhorn text-islamic-yellow"></i> Pengumuman Utama</h3>
+                    <div id="pub-announcement-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+                </div>
+                <!-- Upcoming Events Column -->
+                <div class="space-y-6">
+                    <h3 class="text-xl font-extrabold text-slate-900 flex items-center gap-2"><i class="fas fa-calendar-alt text-islamic-emerald"></i> Jadwal Kegiatan Terdekat</h3>
+                    <div id="pub-events-container" class="space-y-4"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="pub-pengurus" class="pub-tab-content hidden space-y-6">
+            <div>
+                <h3 class="text-xl font-extrabold text-slate-900">Struktur Kepengurusan DKM</h3>
+                <p class="text-sm text-slate-500 mt-1">Struktur kepengurusan resmi DKM Masjid Jami Asy-Syifa</p>
+            </div>
+            <div id="pub-pengurus-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
+        </div>
+
+        <div id="pub-quran" class="pub-tab-content hidden space-y-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h3 class="text-xl font-extrabold text-slate-900">Mutiara Quran & Hadits</h3>
+                    <p class="text-sm text-slate-500 mt-1">Ayat suci Al-Quran dan Hadits sahih penenteram kalbu</p>
+                </div>
+                <div class="relative w-full sm:w-72">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400"><i class="fas fa-search"></i></span>
+                    <input type="text" id="pub-quran-search" oninput="filterPubQuran()" placeholder="Cari ayat/kata kunci..." class="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:border-islamic-emerald text-sm">
+                </div>
+            </div>
+            <div id="pub-quran-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+        </div>
+
+        <div id="pub-khotib" class="pub-tab-content hidden space-y-6">
+            <div>
+                <h3 class="text-xl font-extrabold text-slate-900">Jadwal Khotib & Imam Jumat</h3>
+                <p class="text-sm text-slate-500 mt-1">Daftar lengkap petugas ibadah salat jumat mendatang</p>
+            </div>
+            <div class="bg-white border border-slate-200/60 rounded-2xl overflow-hidden shadow-sm">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold text-xs uppercase tracking-wider">
+                                <th class="p-4">Hari / Tanggal</th>
+                                <th class="p-4">Khotib</th>
+                                <th class="p-4">Imam</th>
+                                <th class="p-4">Tema Khotbah</th>
+                                <th class="p-4">Muadzin</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pub-khotib-table" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kas & Keuangan (Public) -->
+        <div id="pub-kas" class="pub-tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-sky-50 border border-sky-200 rounded-2xl p-5 shadow-sm">
+                    <p class="text-xs font-bold text-sky-600 uppercase tracking-wide">Saldo Awal Bulan Lalu</p>
+                    <h4 id="pub-kas-saldoawal" class="text-2xl font-black text-sky-800 mt-2">Rp 0</h4>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 shadow-sm">
+                    <p class="text-xs font-bold text-emerald-600 uppercase tracking-wide">Total Pemasukan</p>
+                    <h4 id="pub-kas-pemasukan" class="text-2xl font-black text-emerald-800 mt-2">Rp 0</h4>
+                </div>
+                <div class="bg-red-50 border border-red-200 rounded-2xl p-5 shadow-sm">
+                    <p class="text-xs font-bold text-red-600 uppercase tracking-wide">Total Pengeluaran</p>
+                    <h4 id="pub-kas-pengeluaran" class="text-2xl font-black text-red-800 mt-2">Rp 0</h4>
+                </div>
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 shadow-sm">
+                    <p class="text-xs font-bold text-amber-600 uppercase tracking-wide">Saldo Sisa (Kas & Bank)</p>
+                    <h4 id="pub-kas-saldo" class="text-2xl font-black text-amber-800 mt-2">Rp 0</h4>
+                </div>
+            </div>
+            <div class="bg-white border border-slate-200/60 rounded-2xl overflow-hidden shadow-sm">
+                <div class="p-5 border-b border-slate-100">
+                    <h4 class="font-bold text-slate-800">Transparansi Laporan Arus Kas</h4>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold text-xs uppercase tracking-wider">
+                                <th class="p-4">Tanggal</th>
+                                <th class="p-4">Uraian / Keterangan</th>
+                                <th class="p-4">Jenis Aliran</th>
+                                <th class="p-4 text-right">Nominal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pub-kas-table" class="divide-y divide-slate-100 text-sm font-medium"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Galeri Media (Public) -->
+        <div id="pub-galeri" class="pub-tab-content hidden space-y-6">
+            <div>
+                <h3 class="text-xl font-extrabold text-slate-900">Galeri Dokumentasi & Video</h3>
+                <p class="text-sm text-slate-500 mt-1">Dokumentasi nyata kegiatan keumatan di Masjid Jami Asy-Syifa</p>
+            </div>
+            <div id="pub-galeri-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-6"></div>
+        </div>
+    </div>
+
+    <!-- Auth Admin Gateway View -->
+    <div id="login-view" class="hidden flex-1 flex items-center justify-center p-6 bg-slate-50">
+        <div class="bg-white rounded-3xl border border-slate-200 p-8 shadow-2xl max-w-md w-full space-y-6">
+            <div class="text-center space-y-2">
+                <div class="w-16 h-16 bg-islamic-light text-islamic-emerald border border-emerald-100 rounded-2xl flex items-center justify-center text-3xl mx-auto shadow-inner">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <h3 class="text-2xl font-black text-slate-900">Portal Admin DKM</h3>
+                <p class="text-slate-500 text-sm">Masuk untuk mengubah data informasi masjid</p>
+            </div>
+            <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Username</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400"><i class="fas fa-user text-sm"></i></span>
+                        <input type="text" id="login-username" required placeholder="admin" class="w-full pl-10 pr-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:border-islamic-emerald text-sm transition">
+                    </div>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Password</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400"><i class="fas fa-key text-sm"></i></span>
+                        <input type="password" id="login-password" required placeholder="••••••••" class="w-full pl-10 pr-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:border-islamic-emerald text-sm transition">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-islamic-emerald hover:bg-islamic-green text-white font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 transition active:scale-95 shadow-lg shadow-emerald-700/10 mt-2">
+                    <i class="fas fa-sign-in-alt"></i>
+                    <span>Masuk Ke Dashboard</span>
+                </button>
+            </form>
+            <div class="text-center pt-2">
+                <button onclick="backToHome()" class="text-xs font-bold text-slate-400 hover:text-slate-600 transition flex items-center justify-center gap-1.5 mx-auto"><i class="fas fa-arrow-left"></i> Kembali ke Portal Publik</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Backend CRUD Workspace (Admin View) -->
+    <div id="admin-view" class="hidden flex-1 flex flex-col md:flex-row h-full overflow-hidden bg-slate-50">
+        <!-- Sidebar Navigation -->
+        <aside class="w-full md:w-64 bg-slate-900 text-slate-400 flex flex-col border-r border-slate-800 shrink-0">
+            <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="bg-islamic-emerald text-white p-1.5 rounded-lg text-sm"><i class="fas fa-cogs"></i></div>
+                    <span class="font-extrabold text-white text-sm uppercase tracking-wider">Admin Panel</span>
+                </div>
+                <span class="bg-emerald-950 text-emerald-400 text-[10px] font-black px-2 py-0.5 rounded border border-emerald-800">CONNECTED</span>
+            </div>
+            <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+                <button onclick="switchAdminTab('adm-masjid')" id="btn-adm-masjid" class="adm-tab-btn w-full px-4 py-3 rounded-xl flex items-center gap-3 text-sm font-semibold hover:bg-slate-800/60 hover:text-white transition text-left"><i class="fas fa-mosque w-5"></i> Data Masjid</button>
+                <button onclick="switchAdminTab('adm-struktur')" id="btn-adm-struktur" class="adm-tab-btn w-full px-4 py-3 rounded-xl flex items-center gap-3 text-sm font-semibold hover:bg-slate-800/60 hover:text-white transition text-left"><i class="fas fa-sitemap w-5"></i> Struktur Organisasi</button>
+                <button onclick="switchAdminTab('adm-quran')" id="btn-adm-quran" class="adm-tab-btn w-full px-4 py-3 rounded-xl flex items-center gap-3 text-sm font-semibold hover:bg-slate-800/60 hover:text-white transition text-left"><i class="fas fa-book-open w-5"></i> Quran & Hadits</button>
+                <button onclick="switchAdminTab('adm-running')" id="btn-adm-running" class="adm-tab-btn w-full px-4 py-3 rounded-xl flex items-center gap-3 text-sm font-semibold hover:bg-slate-800/60 hover:text-white transition text-left"><i class="fas fa-scroll w-5"></i> Running Text</button>
+                <button onclick="switchAdminTab('adm-shalat')" id="btn-adm-shalat" class="adm-tab-btn w-full px-4 py-3 rounded-xl flex items-center gap-3 text-sm font-semibold hover:bg-slate-800/60 hover:text-white transition text-left"><i class="fas fa-clock w-5"></i> Jadwal Shalat</button>
+                <button onclick="switchAdminTab('adm-kegiatan')" id="btn-adm-kegiatan" class="adm-tab-btn w-full px-4 py-3 rounded-xl flex items-center gap-3 text-sm font-semibold hover:bg-slate-800/60 hover:text-white transition text-left"><i class="fas fa-calendar-alt w-5"></i> Kegiatan & PHBI</button>
+                <button onclick="switchAdminTab('adm-pengumuman')" id="btn-adm-pengumuman" class="adm-tab-btn w-full px-4 py-3 rounded-xl flex items-center gap-3 text-sm font-semibold hover:bg-slate-800/60 hover:text-white transition text-left"><i class="fas fa-bullhorn w-5"></i> Pengumuman</button>
+                <button onclick="switchAdminTab('adm-galeri')" id="btn-adm-galeri" class="adm-tab-btn w-full px-4 py-3 rounded-xl flex items-center gap-3 text-sm font-semibold hover:bg-slate-800/60 hover:text-white transition text-left"><i class="fas fa-images w-5"></i> Galeri</button>
+                <button onclick="switchAdminTab('adm-kas')" id="btn-adm-kas" class="adm-tab-btn w-full px-4 py-3 rounded-xl flex items-center gap-3 text-sm font-semibold hover:bg-slate-800/60 hover:text-white transition text-left"><i class="fas fa-wallet w-5"></i> Kas Masjid</button>
+                <button onclick="switchAdminTab('adm-khotib')" id="btn-adm-khotib" class="adm-tab-btn w-full px-4 py-3 rounded-xl flex items-center gap-3 text-sm font-semibold hover:bg-slate-800/60 hover:text-white transition text-left"><i class="fas fa-microphone w-5"></i> Jadwal Khotib</button>
+            </nav>
+            <div class="p-4 border-t border-slate-800 text-center text-xs text-slate-500">
+                Tersambung ke Google Spreadsheet
+            </div>
+        </aside>
+
+        <!-- Admin Workspaces -->
+        <main class="flex-1 overflow-y-auto p-6 sm:p-8">
+
+            <div id="adm-masjid" class="adm-tab-content space-y-6 hidden">
+                <div class="border-b border-slate-200 pb-4">
+                    <h3 class="text-2xl font-black text-slate-900">Ubah Profil Masjid</h3>
+                    <p class="text-sm text-slate-500">Sesuaikan informasi dasar yang akan langsung terupdate di dashboard utama jamaah.</p>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm max-w-3xl">
+                    <form id="form-adm-masjid" onsubmit="saveMasjidProfile(event)" class="space-y-4">
+                        <div>
+                            <label class="text-xs font-bold text-slate-500 uppercase tracking-wide">Nama Masjid</label>
+                            <input type="text" id="adm-m-nama" required class="w-full mt-1 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-islamic-emerald">
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-slate-500 uppercase tracking-wide">Alamat Lengkap</label>
+                            <textarea id="adm-m-alamat" required rows="3" class="w-full mt-1 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-islamic-emerald"></textarea>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-xs font-bold text-slate-500 uppercase tracking-wide">Visi Utama</label>
+                                <input type="text" id="adm-m-visi" required class="w-full mt-1 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-islamic-emerald">
+                            </div>
+                            <div>
+                                <label class="text-xs font-bold text-slate-500 uppercase tracking-wide">Misi Utama</label>
+                                <input type="text" id="adm-m-misi" required class="w-full mt-1 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-islamic-emerald">
+                            </div>
+                        </div>
+                        <button type="submit" class="bg-islamic-emerald hover:bg-islamic-green text-white font-bold px-6 py-3 rounded-xl text-sm transition">Simpan Perubahan</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Generic Tables dynamically managed with CRUD -->
+            <div id="adm-struktur" class="adm-tab-content space-y-6 hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                    <div>
+                        <h3 class="text-2xl font-black text-slate-900">Struktur Pengurus DKM</h3>
+                        <p class="text-sm text-slate-500">Kelola jajaran pengurus masjid beserta detail jabatan, HP dan foto profil.</p>
+                    </div>
+                    <button onclick="openCrudModal('struktur')" class="bg-islamic-emerald hover:bg-islamic-green text-white font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 transition shrink-0">
+                        <i class="fas fa-plus"></i> Tambah Pengurus
+                    </button>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold text-xs uppercase tracking-wider">
+                                    <th class="p-4">Foto</th>
+                                    <th class="p-4">Nama</th>
+                                    <th class="p-4">Jabatan</th>
+                                    <th class="p-4">No. HP / WA</th>
+                                    <th class="p-4">Alamat</th>
+                                    <th class="p-4 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbl-adm-struktur" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="adm-quran" class="adm-tab-content space-y-6 hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                    <div>
+                        <h3 class="text-2xl font-black text-slate-900">Quran & Hadits Pilihan</h3>
+                        <p class="text-sm text-slate-500">Kumpulan nasihat dan dalil untuk menguatkan ibadah jamaah.</p>
+                    </div>
+                    <button onclick="openCrudModal('quran')" class="bg-islamic-emerald hover:bg-islamic-green text-white font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 transition shrink-0">
+                        <i class="fas fa-plus"></i> Tambah Kutipan
+                    </button>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold text-xs uppercase tracking-wider">
+                                    <th class="p-4">Tipe</th>
+                                    <th class="p-4">Referensi / Ayat</th>
+                                    <th class="p-4 text-right">Teks Arab</th>
+                                    <th class="p-4">Terjemahan</th>
+                                    <th class="p-4 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbl-adm-quran" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="adm-running" class="adm-tab-content space-y-6 hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                    <div>
+                        <h3 class="text-2xl font-black text-slate-900">Running Text (Teks Berjalan)</h3>
+                        <p class="text-sm text-slate-500">Kelola teks informasi berjalan yang ada di header aplikasi web jamaah.</p>
+                    </div>
+                    <button onclick="openCrudModal('running')" class="bg-islamic-emerald hover:bg-islamic-green text-white font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 transition shrink-0">
+                        <i class="fas fa-plus"></i> Tambah Pesan Berjalan
+                    </button>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold text-xs uppercase tracking-wider">
+                                    <th class="p-4">Pesan Singkat</th>
+                                    <th class="p-4 text-center">Status Keaktifan</th>
+                                    <th class="p-4 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbl-adm-running" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shalat Panel (Admin) -->
+            <div id="adm-shalat" class="adm-tab-content space-y-6 hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                    <div>
+                        <h3 class="text-2xl font-black text-slate-900">Jadwal Shalat & Iqamah (Override Manual)</h3>
+                        <p class="text-sm text-slate-500">Atur penyesuaian waktu shalat manual dan jeda iqamah lokal masjid.</p>
+                    </div>
+                    <button onclick="openCrudModal('shalat')" class="bg-islamic-emerald hover:bg-islamic-green text-white font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 transition shrink-0">
+                        <i class="fas fa-plus"></i> Buat Pengaturan Hari Baru
+                    </button>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold text-xs uppercase tracking-wider">
+                                    <th class="p-4">Tanggal Penyesuaian</th>
+                                    <th class="p-4">Imsak</th>
+                                    <th class="p-4">Subuh</th>
+                                    <th class="p-4">Dzuhur</th>
+                                    <th class="p-4">Ashar</th>
+                                    <th class="p-4">Maghrib</th>
+                                    <th class="p-4">Isya</th>
+                                    <th class="p-4 text-center">Jeda Iqamah</th>
+                                    <th class="p-4 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbl-adm-shalat" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="adm-kegiatan" class="adm-tab-content space-y-6 hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                    <div>
+                        <h3 class="text-2xl font-black text-slate-900">Kegiatan & Kajian PHBI</h3>
+                        <p class="text-sm text-slate-500">Kelola kalender event ibadah, pengumuman jadwal majelis ta'lim dll.</p>
+                    </div>
+                    <button onclick="openCrudModal('kegiatan')" class="bg-islamic-emerald hover:bg-islamic-green text-white font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 transition shrink-0">
+                        <i class="fas fa-plus"></i> Tambah Kegiatan
+                    </button>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold text-xs uppercase tracking-wider">
+                                    <th class="p-4">Nama Event</th>
+                                    <th class="p-4">Tanggal</th>
+                                    <th class="p-4">Waktu</th>
+                                    <th class="p-4">Pembicara / Ust</th>
+                                    <th class="p-4">Lokasi</th>
+                                    <th class="p-4 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbl-adm-kegiatan" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="adm-pengumuman" class="adm-tab-content space-y-6 hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                    <div>
+                        <h3 class="text-2xl font-black text-slate-900">Manajemen Pengumuman</h3>
+                        <p class="text-sm text-slate-500">Tulis pengumuman penting untuk disematkan (Pin) sebagai pengumuman utama jamaah.</p>
+                    </div>
+                    <button onclick="openCrudModal('pengumuman')" class="bg-islamic-emerald hover:bg-islamic-green text-white font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 transition shrink-0">
+                        <i class="fas fa-plus"></i> Buat Pengumuman Baru
+                    </button>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold text-xs uppercase tracking-wider">
+                                    <th class="p-4">Tanggal</th>
+                                    <th class="p-4">Judul</th>
+                                    <th class="p-4">Isi Naskah</th>
+                                    <th class="p-4 text-center">Utama (Pin)</th>
+                                    <th class="p-4 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbl-adm-pengumuman" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="adm-galeri" class="adm-tab-content space-y-6 hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                    <div>
+                        <h3 class="text-2xl font-black text-slate-900">Galeri Media Masjid (Foto & Video)</h3>
+                        <p class="text-sm text-slate-500">Unggah dokumentasi visual aktivitas masjid. Dukungan penuh video YouTube.</p>
+                    </div>
+                    <button onclick="openCrudModal('galeri')" class="bg-islamic-emerald hover:bg-islamic-green text-white font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 transition shrink-0">
+                        <i class="fas fa-plus"></i> Tambah Media
+                    </button>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold text-xs uppercase tracking-wider">
+                                    <th class="p-4">Pratinjau</th>
+                                    <th class="p-4">Judul Dokumentasi</th>
+                                    <th class="p-4">Tipe</th>
+                                    <th class="p-4">Tautan (URL Foto/Video)</th>
+                                    <th class="p-4 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbl-adm-galeri" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Keuangan Panel (Admin) -->
+            <div id="adm-kas" class="adm-tab-content space-y-6 hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                    <div>
+                        <h3 class="text-2xl font-black text-slate-900">Laporan Keuangan & Kas (4 Kategori)</h3>
+                        <p class="text-sm text-slate-500">Pencatatan saldo awal, pemasukan, dan pengeluaran Kas Masjid Asy-Syifa.</p>
+                    </div>
+                    <button onclick="openCrudModal('kas')" class="bg-islamic-emerald hover:bg-islamic-green text-white font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 transition shrink-0">
+                        <i class="fas fa-plus"></i> Catat Transaksi Baru
+                    </button>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold text-xs uppercase tracking-wider">
+                                    <th class="p-4">Tanggal</th>
+                                    <th class="p-4">Uraian Transaksi</th>
+                                    <th class="p-4">Kategori Aliran</th>
+                                    <th class="p-4 text-right">Nominal</th>
+                                    <th class="p-4 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbl-adm-kas" class="divide-y divide-slate-100 text-sm font-semibold"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="adm-khotib" class="adm-tab-content space-y-6 hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                    <div>
+                        <h3 class="text-2xl font-black text-slate-900">Penjadwalan Khatib Jumat</h3>
+                        <p class="text-sm text-slate-500">Rencanakan penugasan petugas jumat (Khatib, Imam, Muadzin, dan Tema).</p>
+                    </div>
+                    <button onclick="openCrudModal('khotib')" class="bg-islamic-emerald hover:bg-islamic-green text-white font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 transition shrink-0">
+                        <i class="fas fa-plus"></i> Atur Penjadwalan Baru
+                    </button>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold text-xs uppercase tracking-wider">
+                                    <th class="p-4">Tanggal Jumat</th>
+                                    <th class="p-4">Khotib Utama</th>
+                                    <th class="p-4">Imam Shalat</th>
+                                    <th class="p-4">Muadzin</th>
+                                    <th class="p-4">Tema Utama</th>
+                                    <th class="p-4 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbl-adm-khotib" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Centralized CRUD modal Form Generation -->
+    <div id="crud-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl transform transition-all scale-95 overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-4 mb-4">
+                <h3 id="crud-modal-title" class="text-lg font-black text-slate-900">Form Data</h3>
+                <button onclick="closeCrudModal()" class="text-slate-400 hover:text-slate-600 transition p-1 text-lg"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="crud-form" onsubmit="handleFormSubmit(event)" class="space-y-4 overflow-y-auto flex-1 pr-2">
+                <div id="crud-form-inputs" class="space-y-4"></div>
+                <div class="pt-4 flex justify-end gap-3 sticky bottom-0 bg-white border-t border-slate-50">
+                    <button type="button" onclick="closeCrudModal()" class="px-5 py-2.5 text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 text-sm font-bold text-white bg-islamic-emerald hover:bg-islamic-green rounded-xl transition shadow-lg shadow-emerald-700/10">Simpan Data</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Application Footer -->
+    <footer class="bg-slate-950 text-slate-500 py-6 border-t border-slate-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs">
+            <p>&copy; 2026 DKM Asy-Syifa Cigiringsing.</p>
+            <div class="flex gap-4 font-medium">
+                <a href="#" class="hover:text-white transition">Kebijakan Privasi</a>
+                <span>&middot;</span>
+                <a href="#" class="hover:text-white transition">Bantuan Integrasi GAS</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Default Local State (Akan diganti otomatis dari spreadsheet apabila dijalankan di server Apps Script)
+        let state = {
+            masjid_profile: {
+                nama: "Masjid Jami Asy-Syifa",
+                alamat: "Jl. Cibiru Indah Raya No. 45, Cibiru, Bandung, Jawa Barat",
+                visi: "Mewujudkan Masjid Sehat, Nyaman, Serta Menjadi Pusat Kemaslahatan Umat",
+                misi: "Melayani jamaah dengan ikhlas melalui pengelolaan dakwah, ibadah, sosial, & ekonomi syariah"
+            },
+            struktur_organisasi: [
+                { id: "1", nama: "H. Achmad Syarifudin", jabatan: "Ketua DKM", no_hp: "0812-3456-7890", alamat: "Cibiru Indah", foto_url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80" },
+                { id: "2", nama: "Ust. H. Rahmat Hidayat", jabatan: "Wakil Ketua DKM", no_hp: "0813-9876-5432", alamat: "Ujung Berung", foto_url: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80" }
+            ],
+            quran_hadits: [
+                { id: "1", tipe: "Quran", referensi_surat: "QS. At-Tawbah: 18", teks_arab: "إِنَّمَا يَعْمُرُ مَسَاجِدَ اللَّهِ mَنْ آمَنَ بِاللَّهِ وَالْيَوْمِ الْآخِرِ", terjemahan: "Hanya yang memakmurkan masjid-masjid Allah ialah orang-orang yang beriman kepada Allah dan Hari kemudian." }
+            ],
+            running_text: [
+                { id: "1", pesan: "Selamat datang di SIM Masjid Jami Asy-Syifa Bandung.", aktif: "Aktif" }
+            ],
+            jadwal_shalat: [
+                { id: "1", tanggal: "2026-06-30", imsak: "04:26", subuh: "04:36", dzuhur: "11:52", ashar: "15:13", maghrib: "17:48", isya: "19:01", jeda_iqamah: "10" }
+            ],
+            kegiatan: [
+                { id: "1", nama_event: "Kajian Rutin Ahad Subuh", tanggal: "2026-07-05", waktu: "05:00 - 06:30 WIB", pembicara: "Ust. Dr. Abdul Rahman", lokasi: "Ruang Utama Masjid" }
+            ],
+            pengumuman: [
+                { id: "1", tanggal: "2026-06-29", judul: "Renovasi Area Wudhu Wanita", isi: "Diberitahukan kepada jamaah wanita bahwa area wudhu sayap kanan sedang dalam renovasi ringan selama 3 hari.", pin: "Ya" }
+            ],
+            galeri: [
+                { id: "1", judul: "Kajian Akbar Menyambut Ramadhan", tipe: "Gambar", url: "https://images.unsplash.com/photo-1542838132-92c53300491e?w=600&auto=format&fit=crop&q=80" },
+                { id: "2", judul: "Profil Masjid Dokumentasi Video", tipe: "Video", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" }
+            ],
+            kas_masjid: [
+                { id: "1", tanggal: "2026-06-01", uraian: "Saldo Kas Bulan Lalu", jenis: "Saldo Awal", nominal: 14500000 },
+                { id: "2", tanggal: "2026-06-26", uraian: "Kotak Amal Jumat Barakah", jenis: "Pemasukan", nominal: 4320000 },
+                { id: "3", tanggal: "2026-06-29", uraian: "Biaya Listrik Bulanan Masjid", jenis: "Pengeluaran", nominal: 1250000 }
+            ],
+            jadwal_khotib: [
+                { id: "1", tanggal: "2026-07-03", khotib: "Ust. K.H. Zainal Arifin, M.Ag", imam: "Ust. H. Syarifudin", muadzin: "Bpk. Dadan", tema_khotbah: "Meningkatkan Ketakwaan di Era Digital" }
+            ]
+        };
+
+        let currentActiveAdminTab = 'adm-masjid';
+        let currentModalMode = 'add'; 
+        let currentModalTarget = ''; 
+        let currentModalEditId = null;
+        let confirmActionCallback = null;
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `flex items-center gap-3 px-4 py-3 rounded-xl border text-sm font-semibold shadow-lg transition-all transform translate-y-2 opacity-0 duration-300 pointer-events-auto bg-white`;
+            
+            if (type === 'success') {
+                toast.classList.add('text-emerald-800', 'border-emerald-100', 'bg-emerald-50');
+                toast.innerHTML = `<i class="fas fa-check-circle text-emerald-500 text-lg"></i><span>${message}</span>`;
+            } else if (type === 'error') {
+                toast.classList.add('text-red-800', 'border-red-100', 'bg-red-50');
+                toast.innerHTML = `<i class="fas fa-times-circle text-red-500 text-lg"></i><span>${message}</span>`;
+            } else {
+                toast.classList.add('text-amber-800', 'border-amber-100', 'bg-amber-50');
+                toast.innerHTML = `<i class="fas fa-exclamation-circle text-amber-500 text-lg"></i><span>${message}</span>`;
+            }
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 50);
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function showConfirm(title, message, callback) {
+            document.getElementById('confirm-title').innerText = title;
+            document.getElementById('confirm-message').innerText = message;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => modal.querySelector('div').classList.remove('scale-95'), 10);
+            confirmActionCallback = callback;
+        }
+
+        document.getElementById('confirm-cancel-btn').addEventListener('click', () => {
+            const modal = document.getElementById('confirm-modal');
+            modal.querySelector('div').classList.add('scale-95');
+            setTimeout(() => modal.classList.add('hidden'), 200);
+            confirmActionCallback = null;
+        });
+
+        document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+            if (confirmActionCallback) confirmActionCallback();
+            const modal = document.getElementById('confirm-modal');
+            modal.querySelector('div').classList.add('scale-95');
+            setTimeout(() => modal.classList.add('hidden'), 200);
+            confirmActionCallback = null;
+        });
+
+        function switchPublicTab(tabId) {
+            document.querySelectorAll('.pub-tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.pub-tab-btn').forEach(btn => {
+                btn.classList.remove('text-islamic-emerald', 'border-islamic-emerald');
+                btn.classList.add('text-slate-500', 'border-transparent');
+            });
+
+            document.getElementById(tabId).classList.remove('hidden');
+            document.getElementById(`btn-${tabId}`).classList.remove('text-slate-500', 'border-transparent');
+            document.getElementById(`btn-${tabId}`).classList.add('text-islamic-emerald', 'border-islamic-emerald');
+        }
+
+        function switchAdminTab(tabId) {
+            document.querySelectorAll('.adm-tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.adm-tab-btn').forEach(btn => {
+                btn.classList.remove('bg-slate-800', 'text-white', 'border-l-4', 'border-islamic-emerald');
+                btn.classList.add('text-slate-400');
+            });
+
+            document.getElementById(tabId).classList.remove('hidden');
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-400');
+                activeBtn.classList.add('bg-slate-800', 'text-white', 'border-l-4', 'border-islamic-emerald');
+            }
+            currentActiveAdminTab = tabId;
+
+            if (tabId === 'adm-masjid') loadAdminMasjidProfile();
+            if (tabId === 'adm-struktur') renderAdminStruktur();
+            if (tabId === 'adm-quran') renderAdminQuran();
+            if (tabId === 'adm-running') renderAdminRunning();
+            if (tabId === 'adm-shalat') renderAdminShalat();
+            if (tabId === 'adm-kegiatan') renderAdminKegiatan();
+            if (tabId === 'adm-pengumuman') renderAdminPengumuman();
+            if (tabId === 'adm-galeri') renderAdminGaleri();
+            if (tabId === 'adm-kas') renderAdminKas();
+            if (tabId === 'adm-khotib') renderAdminKhotib();
+        }
+
+        function toggleAuthView() {
+            document.getElementById('public-portal').classList.add('hidden');
+            document.getElementById('login-view').classList.remove('hidden');
+            document.getElementById('admin-view').classList.add('hidden');
+        }
+
+        function backToHome() {
+            document.getElementById('public-portal').classList.remove('hidden');
+            document.getElementById('login-view').classList.add('hidden');
+            document.getElementById('admin-view').classList.add('hidden');
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('login-username').value;
+            const pass = document.getElementById('login-password').value;
+
+            if (user === 'admin' && pass === 'asysyifa123') {
+                showToast('Login berhasil! Selamat datang Admin DKM.');
+                document.getElementById('login-view').classList.add('hidden');
+                document.getElementById('admin-view').classList.remove('hidden');
+                document.getElementById('auth-btn').classList.add('hidden');
+                document.getElementById('logout-btn').classList.remove('hidden');
+                switchAdminTab('adm-masjid');
+            } else {
+                showToast('Gagal Masuk! Nama Pengguna atau Kata Sandi salah.', 'error');
+            }
+        }
+
+        function logoutAdmin() {
+            showToast('Anda telah keluar dari Portal DKM.');
+            document.getElementById('auth-btn').classList.remove('hidden');
+            document.getElementById('logout-btn').classList.add('hidden');
+            backToHome();
+        }
+
+        function loadAdminMasjidProfile() {
+            document.getElementById('adm-m-nama').value = state.masjid_profile.nama || '';
+            document.getElementById('adm-m-alamat').value = state.masjid_profile.alamat || '';
+            document.getElementById('adm-m-visi').value = state.masjid_profile.visi || '';
+            document.getElementById('adm-m-misi').value = state.masjid_profile.misi || '';
+        }
+
+        function saveMasjidProfile(e) {
+            e.preventDefault();
+            state.masjid_profile.nama = document.getElementById('adm-m-nama').value;
+            state.masjid_profile.alamat = document.getElementById('adm-m-alamat').value;
+            state.masjid_profile.visi = document.getElementById('adm-m-visi').value;
+            state.masjid_profile.misi = document.getElementById('adm-m-misi').value;
+
+            if (isGasEnvironment()) {
+                google.script.run.withSuccessHandler(() => {
+                    showToast('Profil Masjid tersimpan permanen di Google Spreadsheet!');
+                    renderPublicMasjidProfile();
+                }).saveProfileData(state.masjid_profile);
+            } else {
+                showToast('Profil Masjid berhasil dimutakhirkan (Simulasi).');
+                renderPublicMasjidProfile();
+            }
+        }
+
+        function renderPublicMasjidProfile() {
+            document.getElementById('pub-masjid-name').innerText = state.masjid_profile.nama || 'Masjid Jami Asy-Syifa';
+            document.getElementById('pub-masjid-alamat').innerText = state.masjid_profile.alamat || '';
+            document.getElementById('pub-masjid-visi').innerText = state.masjid_profile.visi || '';
+            document.getElementById('pub-masjid-misi').innerText = state.masjid_profile.misi || '';
+        }
+
+        function getYouTubeId(url) {
+            if (!url) return null;
+            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+            const match = url.match(regExp);
+            return (match && match[2].length === 11) ? match[2] : null;
+        }
+
+        function renderAdminStruktur() {
+            const tbody = document.getElementById('tbl-adm-struktur');
+            tbody.innerHTML = '';
+            state.struktur_organisasi.forEach((item) => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50 border-b border-slate-100">
+                        <td class="p-4"><img src="${item.foto_url}" class="w-10 h-10 object-cover rounded-full border border-slate-200"></td>
+                        <td class="p-4 font-semibold text-slate-800">${item.nama}</td>
+                        <td class="p-4 text-slate-600 font-semibold">${item.jabatan}</td>
+                        <td class="p-4 text-slate-500 font-mono">${item.no_hp}</td>
+                        <td class="p-4 text-slate-500">${item.alamat}</td>
+                        <td class="p-4 text-center">
+                            <div class="flex items-center justify-center gap-2">
+                                <button onclick="editCrudItem('struktur', '${item.id}')" class="text-blue-600 hover:bg-blue-50 p-2 rounded-xl transition"><i class="fas fa-edit"></i></button>
+                                <button onclick="deleteCrudItem('struktur', '${item.id}')" class="text-red-600 hover:bg-red-50 p-2 rounded-xl transition"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            renderPublicStruktur();
+        }
+
+        function renderPublicStruktur() {
+            const grid = document.getElementById('pub-pengurus-grid');
+            grid.innerHTML = '';
+            state.struktur_organisasi.forEach(item => {
+                grid.innerHTML += `
+                    <div class="bg-white border border-slate-200/70 rounded-2xl p-5 text-center shadow-sm hover:shadow-md transition">
+                        <img src="${item.foto_url}" onerror="this.src='https://placehold.co/150x150/047857/ffffff?text=${item.nama[0]}'" class="w-20 h-20 object-cover rounded-full mx-auto border-2 border-islamic-emerald shadow-sm mb-4">
+                        <h4 class="font-bold text-slate-900">${item.nama}</h4>
+                        <p class="text-xs text-islamic-emerald font-bold mt-1 uppercase tracking-wide">${item.jabatan}</p>
+                        <div class="h-px bg-slate-100 my-3"></div>
+                        <p class="text-xs text-slate-400 flex items-center justify-center gap-1"><i class="fas fa-phone-alt"></i> ${item.no_hp}</p>
+                        <p class="text-xs text-slate-400 mt-1 flex items-center justify-center gap-1"><i class="fas fa-map-marker-alt"></i> ${item.alamat}</p>
+                    </div>
+                `;
+            });
+        }
+
+        function renderAdminQuran() {
+            const tbody = document.getElementById('tbl-adm-quran');
+            tbody.innerHTML = '';
+            state.quran_hadits.forEach((item) => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50 border-b border-slate-100">
+                        <td class="p-4"><span class="px-2.5 py-1 text-xs font-bold rounded-full ${item.tipe === 'Quran' ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'}">${item.tipe}</span></td>
+                        <td class="p-4 font-bold text-slate-800">${item.referensi_surat}</td>
+                        <td class="p-4 text-right font-semibold text-slate-700 font-serif leading-loose text-base truncate max-w-xs">${item.teks_arab}</td>
+                        <td class="p-4 text-slate-600 text-xs truncate max-w-xs">${item.terjemahan}</td>
+                        <td class="p-4 text-center">
+                            <div class="flex items-center justify-center gap-2">
+                                <button onclick="editCrudItem('quran', '${item.id}')" class="text-blue-600 hover:bg-blue-50 p-2 rounded-xl transition"><i class="fas fa-edit"></i></button>
+                                <button onclick="deleteCrudItem('quran', '${item.id}')" class="text-red-600 hover:bg-red-50 p-2 rounded-xl transition"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            renderPublicQuran();
+        }
+
+        function renderPublicQuran(filterText = '') {
+            const grid = document.getElementById('pub-quran-grid');
+            grid.innerHTML = '';
+            const query = filterText.toLowerCase();
+
+            const filtered = state.quran_hadits.filter(item => 
+                item.referensi_surat.toLowerCase().includes(query) || 
+                item.terjemahan.toLowerCase().includes(query) ||
+                item.teks_arab.includes(query)
+            );
+
+            if(filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full py-12 text-center text-slate-400"><i class="fas fa-search text-4xl mb-3"></i><p class="text-sm">Kutipan spiritual tidak ditemukan</p></div>`;
+                return;
+            }
+
+            filtered.forEach(item => {
+                grid.innerHTML += `
+                    <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+                        <div class="flex justify-between items-center">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold ${item.tipe === 'Quran' ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' : 'bg-blue-50 text-blue-700 border border-blue-100'}">${item.tipe}</span>
+                            <span class="text-xs font-bold text-slate-400">${item.referensi_surat}</span>
+                        </div>
+                        <div class="text-right py-4">
+                            <p class="font-serif text-lg text-slate-800 leading-loose text-right" dir="rtl">${item.teks_arab}</p>
+                        </div>
+                        <div class="h-px bg-slate-100"></div>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed italic">"${item.terjemahan}"</p>
+                    </div>
+                `;
+            });
+        }
+
+        function filterPubQuran() {
+            const searchVal = document.getElementById('pub-quran-search').value;
+            renderPublicQuran(searchVal);
+        }
+
+        function renderAdminRunning() {
+            const tbody = document.getElementById('tbl-adm-running');
+            tbody.innerHTML = '';
+            state.running_text.forEach((item) => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50 border-b border-slate-100">
+                        <td class="p-4 text-slate-800 font-semibold">${item.pesan}</td>
+                        <td class="p-4 text-center">
+                            <span class="px-2.5 py-1 text-xs font-bold rounded-full ${item.aktif === 'Aktif' ? 'bg-green-100 text-green-800' : 'bg-slate-100 text-slate-800'}">${item.aktif}</span>
+                        </td>
+                        <td class="p-4 text-center">
+                            <div class="flex items-center justify-center gap-2">
+                                <button onclick="editCrudItem('running', '${item.id}')" class="text-blue-600 hover:bg-blue-50 p-2 rounded-xl transition"><i class="fas fa-edit"></i></button>
+                                <button onclick="deleteCrudItem('running', '${item.id}')" class="text-red-600 hover:bg-red-50 p-2 rounded-xl transition"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            renderPublicRunning();
+        }
+
+        function renderPublicRunning() {
+            const banner = document.getElementById('running-text');
+            const activeTexts = state.running_text.filter(t => t.aktif === 'Aktif').map(t => t.pesan);
+            if (activeTexts.length > 0) {
+                banner.innerText = activeTexts.join('  •  ');
+            } else {
+                banner.innerText = 'Selamat Datang di Masjid Jami Asy-Syifa Ujungberung Bandung. Mari makmurkan masjid kita bersama.';
+            }
+        }
+
+        function renderAdminShalat() {
+            const tbody = document.getElementById('tbl-adm-shalat');
+            tbody.innerHTML = '';
+            state.jadwal_shalat.forEach((item) => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50 border-b border-slate-100">
+                        <td class="p-4 font-bold text-slate-800">${item.tanggal}</td>
+                        <td class="p-4 font-mono text-slate-600">${item.imsak || '-'}</td>
+                        <td class="p-4 font-mono text-slate-600">${item.subuh}</td>
+                        <td class="p-4 font-mono text-slate-600">${item.dzuhur}</td>
+                        <td class="p-4 font-mono text-slate-600">${item.ashar}</td>
+                        <td class="p-4 font-mono text-slate-600">${item.maghrib}</td>
+                        <td class="p-4 font-mono text-slate-600">${item.isya}</td>
+                        <td class="p-4 text-center font-bold text-emerald-700">${item.jeda_iqamah} mnt</td>
+                        <td class="p-4 text-center">
+                            <div class="flex items-center justify-center gap-2">
+                                <button onclick="editCrudItem('shalat', '${item.id}')" class="text-blue-600 hover:bg-blue-50 p-2 rounded-xl transition"><i class="fas fa-edit"></i></button>
+                                <button onclick="deleteCrudItem('shalat', '${item.id}')" class="text-red-600 hover:bg-red-50 p-2 rounded-xl transition"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            renderPublicShalat();
+        }
+
+        async function renderPublicShalat() {
+            const shalatGrid = document.getElementById('pub-shalat-grid');
+            
+            // Set Default Ujungberung Timings
+            let timings = {
+                Imsak: "04:26",
+                Subuh: "04:36",
+                Dzuhur: "11:52",
+                Ashar: "15:13",
+                Maghrib: "17:48",
+                Isya: "19:01"
+            };
+
+            // Ambil dari online API Aladhan secara real-time untuk Ujungberung, Bandung
+            try {
+                // Koordinat Ujungberung Bandung: Lat -6.9175, Lng 107.6914
+                const res = await fetch('https://api.aladhan.com/v1/timingsByCity?city=Bandung&country=Indonesia&method=11');
+                const apiData = await res.json();
+                if(apiData && apiData.code === 200) {
+                    const apiTimings = apiData.data.timings;
+                    
+                    // Ganti timing lokal jika API merespon dengan baik
+                    timings.Subuh = apiTimings.Fajr;
+                    timings.Dzuhur = apiTimings.Dhuhr;
+                    timings.Ashar = apiTimings.Asr;
+                    timings.Maghrib = apiTimings.Maghrib;
+                    timings.Isya = apiTimings.Isha;
+
+                    // Imsak otomatis 10 menit sebelum subuh
+                    const subuhParts = timings.Subuh.split(':');
+                    const subuhMinutes = parseInt(subuhParts[0]) * 60 + parseInt(subuhParts[1]);
+                    const imsakMinutes = subuhMinutes - 10;
+                    const imsakHour = String(Math.floor(imsakMinutes / 60)).padStart(2, '0');
+                    const imsakMinute = String(imsakMinutes % 60).padStart(2, '0');
+                    timings.Imsak = `${imsakHour}:${imsakMinute}`;
+                }
+            } catch (e) {
+                console.warn("Gagal menghubungi server API Aladhan, menggunakan database lokal", e);
+            }
+
+            // Cek apakah ada Override manual dari Admin di Spreadsheet untuk hari ini
+            const todayStr = new Date().toISOString().split('T')[0];
+            const override = state.jadwal_shalat.find(s => s.tanggal === todayStr);
+            if(override) {
+                if (override.imsak) timings.Imsak = override.imsak;
+                if (override.subuh) timings.Subuh = override.subuh;
+                if (override.dzuhur) timings.Dzuhur = override.dzuhur;
+                if (override.ashar) timings.Ashar = override.ashar;
+                if (override.maghrib) timings.Maghrib = override.maghrib;
+                if (override.isya) timings.Isya = override.isya;
+            }
+
+            const activeList = [
+                { name: 'Imsak', time: timings.Imsak, icon: 'fa-cloud-moon', badge: '10 Mnt sblm Subuh' },
+                { name: 'Subuh', time: timings.Subuh, icon: 'fa-feather', badge: `Iqamah: ${override ? override.jeda_iqamah : '10'}m` },
+                { name: 'Dzuhur', time: timings.Dzuhur, icon: 'fa-sun', badge: `Iqamah: ${override ? override.jeda_iqamah : '10'}m` },
+                { name: 'Ashar', time: timings.Ashar, icon: 'fa-cloud-sun', badge: `Iqamah: ${override ? override.jeda_iqamah : '10'}m` },
+                { name: 'Maghrib', time: timings.Maghrib, icon: 'fa-moon', badge: `Iqamah: ${override ? override.jeda_iqamah : '10'}m` },
+                { name: 'Isya', time: timings.Isya, icon: 'fa-star-and-crescent', badge: `Iqamah: ${override ? override.jeda_iqamah : '10'}m` }
+            ];
+
+            shalatGrid.innerHTML = '';
+            activeList.forEach(shalat => {
+                shalatGrid.innerHTML += `
+                    <div class="bg-islamic-light/60 border border-emerald-100/50 rounded-xl p-2.5 text-center shadow-sm">
+                        <p class="text-[10px] font-bold text-emerald-700 flex items-center justify-center gap-1"><i class="fas ${shalat.icon}"></i> ${shalat.name.toUpperCase()}</p>
+                        <h4 class="text-lg font-black text-slate-800 mt-1 font-mono">${shalat.time}</h4>
+                        <span class="text-[9px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold block mt-1.5">${shalat.badge}</span>
+                    </div>
+                `;
+            });
+        }
+
+        function renderAdminKegiatan() {
+            const tbody = document.getElementById('tbl-adm-kegiatan');
+            tbody.innerHTML = '';
+            state.kegiatan.forEach((item) => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50 border-b border-slate-100">
+                        <td class="p-4 font-bold text-slate-800">${item.nama_event}</td>
+                        <td class="p-4 text-slate-600">${item.tanggal}</td>
+                        <td class="p-4 text-slate-500 font-semibold">${item.waktu}</td>
+                        <td class="p-4 text-slate-700 font-bold">${item.pembicara}</td>
+                        <td class="p-4 text-slate-500">${item.lokasi}</td>
+                        <td class="p-4 text-center">
+                            <div class="flex items-center justify-center gap-2">
+                                <button onclick="editCrudItem('kegiatan', '${item.id}')" class="text-blue-600 hover:bg-blue-50 p-2 rounded-xl transition"><i class="fas fa-edit"></i></button>
+                                <button onclick="deleteCrudItem('kegiatan', '${item.id}')" class="text-red-600 hover:bg-red-50 p-2 rounded-xl transition"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            renderPublicKegiatan();
+        }
+
+        function renderPublicKegiatan() {
+            const container = document.getElementById('pub-events-container');
+            container.innerHTML = '';
+            if (state.kegiatan.length === 0) {
+                container.innerHTML = `<p class="text-slate-400 text-xs italic">Belum ada agenda terdekat saat ini.</p>`;
+                return;
+            }
+
+            state.kegiatan.forEach(item => {
+                container.innerHTML += `
+                    <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm space-y-2 hover:shadow-md transition">
+                        <span class="bg-islamic-emerald/10 text-islamic-emerald text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded">Kegiatan Terjadwal</span>
+                        <h4 class="font-extrabold text-slate-900">${item.nama_event}</h4>
+                        <div class="text-xs text-slate-500 space-y-1">
+                            <p class="flex items-center gap-1.5 font-medium"><i class="fas fa-calendar text-slate-400"></i> ${item.tanggal}</p>
+                            <p class="flex items-center gap-1.5 font-medium"><i class="fas fa-clock text-slate-400"></i> ${item.waktu}</p>
+                            <p class="flex items-center gap-1.5 font-semibold text-slate-700"><i class="fas fa-user-tie text-slate-400"></i> Ust: ${item.pembicara}</p>
+                            <p class="flex items-center gap-1.5 font-medium"><i class="fas fa-map-marker-alt text-slate-400"></i> ${item.lokasi}</p>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function renderAdminPengumuman() {
+            const tbody = document.getElementById('tbl-adm-pengumuman');
+            tbody.innerHTML = '';
+            state.pengumuman.forEach((item) => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50 border-b border-slate-100">
+                        <td class="p-4 text-slate-500 font-mono">${item.tanggal}</td>
+                        <td class="p-4 font-bold text-slate-800">${item.judul}</td>
+                        <td class="p-4 text-slate-600 text-xs truncate max-w-xs">${item.isi}</td>
+                        <td class="p-4 text-center">
+                            <span class="px-2.5 py-1 text-xs font-bold rounded-full ${item.pin === 'Ya' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-800'}">${item.pin}</span>
+                        </td>
+                        <td class="p-4 text-center">
+                            <div class="flex items-center justify-center gap-2">
+                                <button onclick="editCrudItem('pengumuman', '${item.id}')" class="text-blue-600 hover:bg-blue-50 p-2 rounded-xl transition"><i class="fas fa-edit"></i></button>
+                                <button onclick="deleteCrudItem('pengumuman', '${item.id}')" class="text-red-600 hover:bg-red-50 p-2 rounded-xl transition"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            renderPublicPengumuman();
+        }
+
+        function renderPublicPengumuman() {
+            const container = document.getElementById('pub-announcement-container');
+            container.innerHTML = '';
+            if (state.pengumuman.length === 0) {
+                container.innerHTML = `<p class="text-slate-400 text-xs italic">Tidak ada pengumuman saat ini.</p>`;
+                return;
+            }
+
+            state.pengumuman.forEach(item => {
+                const isPinned = item.pin === 'Ya';
+                container.innerHTML += `
+                    <div class="bg-white border ${isPinned ? 'border-amber-200 shadow-amber-100/10' : 'border-slate-200'} rounded-3xl p-6 shadow-sm hover:shadow-md transition relative overflow-hidden flex flex-col justify-between gap-4">
+                        ${isPinned ? '<div class="absolute top-0 right-0 bg-amber-500 text-white text-[9px] font-bold px-2 py-0.5 rounded-bl-lg uppercase tracking-wide flex items-center gap-1"><i class="fas fa-thumbtack"></i> Utama</div>' : ''}
+                        <div class="space-y-2">
+                            <span class="text-[10px] font-bold text-slate-400">${item.tanggal}</span>
+                            <h4 class="font-extrabold text-slate-900 pr-10 text-sm sm:text-base">${item.judul}</h4>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${item.isi}</p>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function renderAdminGaleri() {
+            const tbody = document.getElementById('tbl-adm-galeri');
+            tbody.innerHTML = '';
+            state.galeri.forEach((item) => {
+                const ytId = getYouTubeId(item.url);
+                const pratinjauUrl = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : item.url;
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50 border-b border-slate-100">
+                        <td class="p-4"><img src="${pratinjauUrl}" onerror="this.src='https://placehold.co/100x100?text=Error'" class="w-16 h-10 object-cover rounded border"></td>
+                        <td class="p-4 font-bold text-slate-800">${item.judul}</td>
+                        <td class="p-4"><span class="px-2 py-0.5 text-xs font-bold ${item.tipe === 'Video' ? 'bg-red-100 text-red-800' : 'bg-slate-100 text-slate-700'} rounded">${item.tipe}</span></td>
+                        <td class="p-4 text-xs font-mono text-slate-500 truncate max-w-xs">${item.url}</td>
+                        <td class="p-4 text-center">
+                            <div class="flex items-center justify-center gap-2">
+                                <button onclick="editCrudItem('galeri', '${item.id}')" class="text-blue-600 hover:bg-blue-50 p-2 rounded-xl transition"><i class="fas fa-edit"></i></button>
+                                <button onclick="deleteCrudItem('galeri', '${item.id}')" class="text-red-600 hover:bg-red-50 p-2 rounded-xl transition"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            renderPublicGaleri();
+        }
+
+        function renderPublicGaleri() {
+            const grid = document.getElementById('pub-galeri-grid');
+            grid.innerHTML = '';
+            if (state.galeri.length === 0) {
+                grid.innerHTML = `<div class="col-span-full py-12 text-center text-slate-400"><i class="fas fa-images text-4xl mb-3"></i><p class="text-sm">Dokumentasi galeri belum terisi</p></div>`;
+                return;
+            }
+
+            state.galeri.forEach(item => {
+                const isVideo = item.tipe === 'Video';
+                const ytId = getYouTubeId(item.url);
+                
+                let mediaElementHtml = '';
+                if (isVideo && ytId) {
+                    mediaElementHtml = `
+                        <div class="aspect-video w-full">
+                            <iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}" title="${item.judul}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                        </div>
+                    `;
+                } else {
+                    mediaElementHtml = `
+                        <div class="h-48 overflow-hidden relative bg-slate-100">
+                            <img src="${item.url}" onerror="this.src='https://placehold.co/400x250/047857/ffffff?text=SIM+Asy-Syifa'" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            ${isVideo ? '<div class="absolute inset-0 bg-black/40 flex items-center justify-center text-white text-3xl"><i class="fas fa-play"></i></div>' : ''}
+                        </div>
+                    `;
+                }
+
+                grid.innerHTML += `
+                    <div class="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition group">
+                        ${mediaElementHtml}
+                        <div class="p-4 bg-white">
+                            <h4 class="font-bold text-slate-800 text-sm group-hover:text-islamic-emerald transition">${item.judul}</h4>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase mt-1 flex items-center gap-1">
+                                <i class="${isVideo ? 'fas fa-video text-red-500' : 'fas fa-image text-emerald-500'}"></i> ${item.tipe}
+                            </p>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function renderAdminKas() {
+            const tbody = document.getElementById('tbl-adm-kas');
+            tbody.innerHTML = '';
+            state.kas_masjid.forEach((item) => {
+                let badgeStyle = '';
+                if (item.jenis === 'Pemasukan') {
+                    badgeStyle = 'bg-emerald-100 text-emerald-800';
+                } else if (item.jenis === 'Pengeluaran') {
+                    badgeStyle = 'bg-red-100 text-red-800';
+                } else {
+                    badgeStyle = 'bg-sky-100 text-sky-800'; // Saldo Awal
+                }
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50 border-b border-slate-100">
+                        <td class="p-4 text-slate-500 font-mono">${item.tanggal}</td>
+                        <td class="p-4 font-bold text-slate-800">${item.uraian}</td>
+                        <td class="p-4"><span class="px-2.5 py-1 text-xs font-bold rounded-full ${badgeStyle}">${item.jenis}</span></td>
+                        <td class="p-4 text-right font-bold ${item.jenis === 'Pengeluaran' ? 'text-red-700' : 'text-emerald-700'}">${formatRupiah(item.nominal)}</td>
+                        <td class="p-4 text-center">
+                            <div class="flex items-center justify-center gap-2">
+                                <button onclick="editCrudItem('kas', '${item.id}')" class="text-blue-600 hover:bg-blue-50 p-2 rounded-xl transition"><i class="fas fa-edit"></i></button>
+                                <button onclick="deleteCrudItem('kas', '${item.id}')" class="text-red-600 hover:bg-red-50 p-2 rounded-xl transition"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            renderPublicKas();
+        }
+
+        function renderPublicKas() {
+            const tbody = document.getElementById('pub-kas-table');
+            tbody.innerHTML = '';
+            
+            let totalSaldoAwal = 0;
+            let totalIn = 0;
+            let totalOut = 0;
+
+            state.kas_masjid.forEach(item => {
+                const nominal = parseFloat(item.nominal);
+                let isPemasukan = false;
+                let badgeStyle = '';
+
+                if (item.jenis === 'Saldo Awal') {
+                    totalSaldoAwal += nominal;
+                    badgeStyle = 'bg-sky-100 text-sky-800';
+                } else if (item.jenis === 'Pemasukan') {
+                    totalIn += nominal;
+                    isPemasukan = true;
+                    badgeStyle = 'bg-emerald-100 text-emerald-800';
+                } else if (item.jenis === 'Pengeluaran') {
+                    totalOut += nominal;
+                    badgeStyle = 'bg-red-100 text-red-800';
+                }
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50 border-b border-slate-100">
+                        <td class="p-4 text-slate-500 font-mono">${item.tanggal}</td>
+                        <td class="p-4 font-semibold text-slate-800">${item.uraian}</td>
+                        <td class="p-4"><span class="px-2 py-0.5 text-xs font-bold rounded-full ${badgeStyle}">${item.jenis}</span></td>
+                        <td class="p-4 text-right font-bold ${item.jenis === 'Pengeluaran' ? 'text-red-700' : 'text-emerald-700'}">${formatRupiah(nominal)}</td>
+                    </tr>
+                `;
+            });
+
+            const saldoAkhir = totalSaldoAwal + totalIn - totalOut;
+
+            document.getElementById('pub-kas-saldoawal').innerText = formatRupiah(totalSaldoAwal);
+            document.getElementById('pub-kas-pemasukan').innerText = formatRupiah(totalIn);
+            document.getElementById('pub-kas-pengeluaran').innerText = formatRupiah(totalOut);
+            document.getElementById('pub-kas-saldo').innerText = formatRupiah(saldoAkhir);
+        }
+
+        function renderAdminKhotib() {
+            const tbody = document.getElementById('tbl-adm-khotib');
+            tbody.innerHTML = '';
+            state.jadwal_khotib.forEach((item) => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50 border-b border-slate-100">
+                        <td class="p-4 font-bold text-slate-800">${item.tanggal}</td>
+                        <td class="p-4 font-bold text-islamic-emerald">${item.khotib}</td>
+                        <td class="p-4 font-semibold text-slate-700">${item.imam}</td>
+                        <td class="p-4 text-slate-500">${item.muadzin}</td>
+                        <td class="p-4 text-slate-600 font-medium italic">"${item.tema_khotbah}"</td>
+                        <td class="p-4 text-center">
+                            <div class="flex items-center justify-center gap-2">
+                                <button onclick="editCrudItem('khotib', '${item.id}')" class="text-blue-600 hover:bg-blue-50 p-2 rounded-xl transition"><i class="fas fa-edit"></i></button>
+                                <button onclick="deleteCrudItem('khotib', '${item.id}')" class="text-red-600 hover:bg-red-50 p-2 rounded-xl transition"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            renderPublicKhotib();
+        }
+
+        function renderPublicKhotib() {
+            const tbody = document.getElementById('pub-khotib-table');
+            tbody.innerHTML = '';
+            if (state.jadwal_khotib.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400">Jadwal Jumat belum direncanakan</td></tr>`;
+                return;
+            }
+
+            state.jadwal_khotib.forEach(item => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50 border-b border-slate-100">
+                        <td class="p-4 font-bold text-slate-800">${item.tanggal}</td>
+                        <td class="p-4 font-extrabold text-islamic-emerald">${item.khotib}</td>
+                        <td class="p-4 font-bold text-slate-700">${item.imam}</td>
+                        <td class="p-4 text-slate-600">${item.tema_khotbah}</td>
+                        <td class="p-4 text-slate-500 font-medium">${item.muadzin}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        const formFields = {
+            struktur: [
+                { id: 'nama', label: 'Nama Lengkap', type: 'text', placeholder: 'Cth: Drs. Ahmad Fauzi' },
+                { id: 'jabatan', label: 'Jabatan Resmi', type: 'text', placeholder: 'Cth: Sekretaris DKM' },
+                { id: 'no_hp', label: 'No. HP / WA', type: 'text', placeholder: 'Cth: 0812-xxxx-xxxx' },
+                { id: 'alamat', label: 'Alamat Pengurus', type: 'text', placeholder: 'Alamat tinggal...' },
+                { id: 'foto_url', label: 'Tautan Foto (URL)', type: 'text', placeholder: 'https://...' }
+            ],
+            quran: [
+                { id: 'tipe', label: 'Jenis Kutipan', type: 'select', options: ['Quran', 'Hadits'] },
+                { id: 'referensi_surat', label: 'Referensi Ayat / Riwayat', type: 'text', placeholder: 'Cth: QS. Al-Baqarah: 183' },
+                { id: 'teks_arab', label: 'Teks Tulisan Arab', type: 'text', placeholder: 'Teks arab...' },
+                { id: 'terjemahan', label: 'Terjemahan Arti', type: 'textarea', placeholder: 'Terjemahan ayat...' }
+            ],
+            running: [
+                { id: 'pesan', label: 'Isi Pesan Singkat', type: 'text', placeholder: 'Ketik pesan berjalan...' },
+                { id: 'aktif', label: 'Status Keaktifan', type: 'select', options: ['Aktif', 'Nonaktif'] }
+            ],
+            shalat: [
+                { id: 'tanggal', label: 'Tanggal Penyesuaian', type: 'date' },
+                { id: 'imsak', label: 'Imsak', type: 'text', placeholder: '04:26' },
+                { id: 'subuh', label: 'Subuh', type: 'text', placeholder: '04:36' },
+                { id: 'dzuhur', label: 'Dzuhur', type: 'text', placeholder: '11:52' },
+                { id: 'ashar', label: 'Ashar', type: 'text', placeholder: '15:13' },
+                { id: 'maghrib', label: 'Maghrib', type: 'text', placeholder: '17:48' },
+                { id: 'isya', label: 'Isya', type: 'text', placeholder: '19:01' },
+                { id: 'jeda_iqamah', label: 'Jeda Iqamah (Menit)', type: 'number', placeholder: '10' }
+            ],
+            kegiatan: [
+                { id: 'nama_event', label: 'Nama Kegiatan / Kajian', type: 'text', placeholder: 'Cth: Kajian Bulanan PHBI' },
+                { id: 'tanggal', label: 'Tanggal Pelaksanaan', type: 'date' },
+                { id: 'waktu', label: 'Waktu Pelaksanaan', type: 'text', placeholder: 'Cth: 08:00 WIB - Selesai' },
+                { id: 'pembicara', label: 'Pembicara / Ust', type: 'text', placeholder: 'Nama pengisi kajian...' },
+                { id: 'lokasi', label: 'Lokasi Acara', type: 'text', placeholder: 'Cth: Aula Lantai 1' }
+            ],
+            pengumuman: [
+                { id: 'tanggal', label: 'Tanggal Rilis', type: 'date' },
+                { id: 'judul', label: 'Judul Pengumuman', type: 'text', placeholder: 'Cth: Laporan Penerimaan Hewan Qurban' },
+                { id: 'isi', label: 'Isi Lengkap Pengumuman', type: 'textarea', placeholder: 'Tulis naskah lengkap...' },
+                { id: 'pin', label: 'Sematkan Jadi Utama (Pin)', type: 'select', options: ['Tidak', 'Ya'] }
+            ],
+            galeri: [
+                { id: 'judul', label: 'Nama Aktivitas / Kegiatan', type: 'text', placeholder: 'Nama kegiatan...' },
+                { id: 'tipe', label: 'Kategori Media', type: 'select', options: ['Gambar', 'Video'] },
+                { id: 'url', label: 'Link URL Foto / Youtube Video Share', type: 'text', placeholder: 'Cth: https://www.youtube.com/watch?v=xxxx' }
+            ],
+            kas: [
+                { id: 'tanggal', label: 'Tanggal Transaksi', type: 'date' },
+                { id: 'uraian', label: 'Uraian Transaksi', type: 'text', placeholder: 'Cth: Pembelian cairan disinfektan' },
+                { id: 'jenis', label: 'Jenis Kategori Aliran', type: 'select', options: ['Saldo Awal', 'Pemasukan', 'Pengeluaran'] },
+                { id: 'nominal', label: 'Nominal Rp', type: 'number', placeholder: '100000' }
+            ],
+            khotib: [
+                { id: 'tanggal', label: 'Tanggal Jumat', type: 'date' },
+                { id: 'khotib', label: 'Khotib Utama', type: 'text', placeholder: 'Nama KH / Ustadz...' },
+                { id: 'imam', label: 'Imam Shalat', type: 'text', placeholder: 'Nama Imam Shalat...' },
+                { id: 'muadzin', label: 'Muadzin Bilal', type: 'text', placeholder: 'Nama Muadzin...' },
+                { id: 'tema_khotbah', label: 'Judul Tema Khotbah', type: 'text', placeholder: 'Judul khotbah...' }
+            ]
+        };
+
+        const stateMapping = {
+            struktur: 'struktur_organisasi',
+            quran: 'quran_hadits',
+            running: 'running_text',
+            shalat: 'jadwal_shalat',
+            kegiatan: 'kegiatan',
+            pengumuman: 'pengumuman',
+            galeri: 'galeri',
+            kas: 'kas_masjid',
+            khotib: 'jadwal_khotib'
+        };
+
+        function openCrudModal(target, mode = 'add', editId = null) {
+            currentModalMode = mode;
+            currentModalTarget = target;
+            currentModalEditId = editId;
+
+            const modalTitle = document.getElementById('crud-modal-title');
+            const inputsContainer = document.getElementById('crud-form-inputs');
+            inputsContainer.innerHTML = '';
+
+            modalTitle.innerText = `Kelola Data ${target.toUpperCase()} (${mode === 'add' ? 'TAMBAH' : 'EDIT'})`;
+
+            const fields = formFields[target];
+            const stateKey = stateMapping[target];
+            let existingData = null;
+
+            if (mode === 'edit' && editId !== null) {
+                existingData = state[stateKey].find(item => item.id.toString() === editId.toString());
+            }
+
+            fields.forEach(field => {
+                let val = '';
+                if (existingData && existingData[field.id] !== undefined) {
+                    val = existingData[field.id];
+                }
+
+                let inputHtml = `<div><label class="text-xs font-bold text-slate-500 uppercase tracking-wide">${field.label}</label>`;
+
+                if (field.type === 'select') {
+                    inputHtml += `<select id="field-${field.id}" required class="w-full mt-1 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-islamic-emerald bg-white">`;
+                    field.options.forEach(opt => {
+                        inputHtml += `<option value="${opt}" ${val.toString() === opt.toString() ? 'selected' : ''}>${opt}</option>`;
+                    });
+                    inputHtml += `</select>`;
+                } else if (field.type === 'textarea') {
+                    inputHtml += `<textarea id="field-${field.id}" required rows="4" class="w-full mt-1 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-islamic-emerald" placeholder="${field.placeholder || ''}">${val}</textarea>`;
+                } else {
+                    inputHtml += `<input type="${field.type}" id="field-${field.id}" required value="${val}" class="w-full mt-1 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-islamic-emerald" placeholder="${field.placeholder || ''}">`;
+                }
+
+                inputHtml += `</div>`;
+                inputsContainer.innerHTML += inputHtml;
+            });
+
+            const modal = document.getElementById('crud-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => modal.querySelector('div').classList.remove('scale-95'), 10);
+        }
+
+        function closeCrudModal() {
+            const modal = document.getElementById('crud-modal');
+            modal.querySelector('div').classList.add('scale-95');
+            setTimeout(() => modal.classList.add('hidden'), 200);
+        }
+
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            const target = currentModalTarget;
+            const stateKey = stateMapping[target];
+            const fields = formFields[target];
+
+            let payload = {};
+            fields.forEach(field => {
+                payload[field.id] = document.getElementById(`field-${field.id}`).value;
+            });
+
+            if (currentModalMode === 'add') {
+                payload.id = Date.now().toString(); // ID Unik Berbasis String Timestamp
+                
+                if (isGasEnvironment()) {
+                    google.script.run.withSuccessHandler(() => {
+                        state[stateKey].push(payload);
+                        showToast('Berhasil menambahkan data ke Google Sheet.');
+                        switchAdminTab(currentActiveAdminTab);
+                    }).createData(stateKey, payload);
+                } else {
+                    state[stateKey].push(payload);
+                    showToast('Data berhasil ditambahkan (Simulasi).');
+                    switchAdminTab(currentActiveAdminTab);
+                }
+            } else {
+                payload.id = currentModalEditId.toString();
+                const index = state[stateKey].findIndex(item => item.id.toString() === currentModalEditId.toString());
+                
+                if (isGasEnvironment()) {
+                    google.script.run.withSuccessHandler(() => {
+                        if (index !== -1) state[stateKey][index] = payload;
+                        showToast('Berhasil mengubah data di Google Sheet.');
+                        switchAdminTab(currentActiveAdminTab);
+                    }).updateData(stateKey, payload);
+                } else {
+                    if (index !== -1) state[stateKey][index] = payload;
+                    showToast('Data berhasil diubah (Simulasi).');
+                    switchAdminTab(currentActiveAdminTab);
+                }
+            }
+            closeCrudModal();
+        }
+
+        function editCrudItem(target, id) {
+            openCrudModal(target, 'edit', id);
+        }
+
+        function deleteCrudItem(target, id) {
+            showConfirm(
+                'Konfirmasi Hapus Data', 
+                `Apakah Anda yakin ingin menghapus data ini dari database Spreadsheet secara permanen?`, 
+                () => {
+                    const stateKey = stateMapping[target];
+                    const index = state[stateKey].findIndex(item => item.id.toString() === id.toString());
+                    
+                    if (isGasEnvironment()) {
+                        google.script.run.withSuccessHandler(() => {
+                            if (index !== -1) state[stateKey].splice(index, 1);
+                            showToast('Data berhasil dihapus dari Google Sheet.');
+                            switchAdminTab(currentActiveAdminTab);
+                        }).deleteData(stateKey, id);
+                    } else {
+                        if (index !== -1) state[stateKey].splice(index, 1);
+                        showToast('Data berhasil dihapus (Simulasi).');
+                        switchAdminTab(currentActiveAdminTab);
+                    }
+                }
+            );
+        }
+
+        function isGasEnvironment() {
+            return (typeof google !== 'undefined' && google.script && google.script.run);
+        }
+
+        function syncLiveSpreadsheetData() {
+            if (isGasEnvironment()) {
+                google.script.run
+                    .withSuccessHandler((liveData) => {
+                        if (liveData) {
+                            state = liveData;
+                            showToast('Terkoneksi Aman! Database dimuat dari Google Spreadsheet.');
+                            renderAll();
+                        }
+                    })
+                    .withFailureHandler((err) => {
+                        showToast('Gagal memuat database dari server: ' + err.message, 'error');
+                        renderAll();
+                    })
+                    .getAllData();
+            } else {
+                renderAll();
+            }
+        }
+
+        function renderAll() {
+            renderPublicMasjidProfile();
+            renderPublicStruktur();
+            renderPublicQuran();
+            renderPublicRunning();
+            renderPublicShalat();
+            renderPublicKegiatan();
+            renderPublicPengumuman();
+            renderPublicGaleri();
+            renderPublicKas();
+            renderPublicKhotib();
+        }
+
+        function formatRupiah(angka) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(angka);
+        }
+
+        function loadClockAndCalendar() {
+            const today = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('header-gregorian').innerText = today.toLocaleDateString('id-ID', options);
+
+            try {
+                const hijriFormatter = new Intl.DateTimeFormat('id-ID-u-ca-islamic', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                });
+                document.getElementById('header-hijri').innerText = hijriFormatter.format(today);
+            } catch (e) {
+                document.getElementById('header-hijri').innerText = "14 Muharram 1448 H";
+            }
+        }
+
+        window.onload = function() {
+            loadClockAndCalendar();
+            syncLiveSpreadsheetData();
+        }
+    </script>
+</body>
+</html>
