@@ -67,8 +67,8 @@
                     <i class="fas fa-mosque text-3xl text-islamic-yellow"></i>
                 </div>
                 <div>
-                    <h1 class="text-xl sm:text-2xl font-black tracking-tight flex items-center gap-1.5">SIM ASY-SYIFA <span class="text-xs bg-islamic-yellow text-islamic-green px-2 py-0.5 rounded-full font-bold">V2.2</span></h1>
-                    <p class="text-xs text-emerald-200 font-medium tracking-wide">Sistem Informasi Masjid Asy-Syifa</p>
+                    <h1 class="text-xl sm:text-2xl font-black tracking-tight flex items-center gap-1.5">SIM ASY-SYIFA <span class="text-xs bg-islamic-yellow text-islamic-green px-2 py-0.5 rounded-full font-bold">V2.3</span></h1>
+                    <p class="text-xs text-emerald-200 font-medium tracking-wide">Sistem Informasi Masjid Untuk Jamaah</p>
                 </div>
             </div>
             <div class="flex items-center gap-3">
@@ -136,12 +136,12 @@
 
         <!-- Public Navigation Tabs -->
         <div class="border-b border-slate-200 flex flex-wrap gap-2 overflow-x-auto pb-px font-semibold">
-            <button onclick="switchPublicTab('pub-info')" id="btn-pub-info" class="pub-tab-btn px-5 py-3 text-sm text-islamic-emerald border-b-2 border-islamic-emerald">Kegiatan & Pengumuman</button>
-            <button onclick="switchPublicTab('pub-pengurus')" id="btn-pub-pengurus" class="pub-tab-btn px-5 py-3 text-sm text-slate-500 hover:text-slate-800 border-b-2 border-transparent">Pengurus & DKM</button>
-            <button onclick="switchPublicTab('pub-quran')" id="btn-pub-quran" class="pub-tab-btn px-5 py-3 text-sm text-slate-500 hover:text-slate-800 border-b-2 border-transparent">Quran & Hadits Pilihan</button>
-            <button onclick="switchPublicTab('pub-khotib')" id="btn-pub-khotib" class="pub-tab-btn px-5 py-3 text-sm text-slate-500 hover:text-slate-800 border-b-2 border-transparent">Jadwal Khotib</button>
-            <button onclick="switchPublicTab('pub-kas')" id="btn-pub-kas" class="pub-tab-btn px-5 py-3 text-sm text-slate-500 hover:text-slate-800 border-b-2 border-transparent">Kas Masjid & Keuangan</button>
-            <button onclick="switchPublicTab('pub-galeri')" id="btn-pub-galeri" class="pub-tab-btn px-5 py-3 text-sm text-slate-500 hover:text-slate-800 border-b-2 border-transparent">Galeri Media</button>
+            <button onclick="switchPublicTab('pub-info')" id="btn-pub-info" class="pub-tab-btn px-5 py-3 text-sm text-islamic-emerald border-b-2 border-islamic-emerald font-bold transition">Kegiatan & Pengumuman</button>
+            <button onclick="switchPublicTab('pub-pengurus')" id="btn-pub-pengurus" class="pub-tab-btn px-5 py-3 text-sm text-slate-500 hover:text-slate-800 border-b-2 border-transparent transition">Pengurus & DKM</button>
+            <button onclick="switchPublicTab('pub-quran')" id="btn-pub-quran" class="pub-tab-btn px-5 py-3 text-sm text-slate-500 hover:text-slate-800 border-b-2 border-transparent transition">Quran & Hadits Pilihan</button>
+            <button onclick="switchPublicTab('pub-khotib')" id="btn-pub-khotib" class="pub-tab-btn px-5 py-3 text-sm text-slate-500 hover:text-slate-800 border-b-2 border-transparent transition">Jadwal Khotib</button>
+            <button onclick="switchPublicTab('pub-kas')" id="btn-pub-kas" class="pub-tab-btn px-5 py-3 text-sm text-slate-500 hover:text-slate-800 border-b-2 border-transparent transition">Kas Masjid & Keuangan</button>
+            <button onclick="switchPublicTab('pub-galeri')" id="btn-pub-galeri" class="pub-tab-btn px-5 py-3 text-sm text-slate-500 hover:text-slate-800 border-b-2 border-transparent transition">Galeri Media</button>
         </div>
 
         <!-- Tab contents -->
@@ -263,18 +263,18 @@
                     <i class="fas fa-lock"></i>
                 </div>
                 <h3 class="text-2xl font-black text-slate-900">Portal Admin DKM</h3>
-                <p class="text-slate-500 text-sm">Masuk untuk mengubah data informasi masjid</p>
+                <p class="text-slate-500 text-sm">Masuk untuk mengubah data secara langsung ke Google Spreadsheet</p>
             </div>
             <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
                 <div class="space-y-1">
-                    <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Username</label>
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Nama Pengguna (Username)</label>
                     <div class="relative">
                         <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400"><i class="fas fa-user text-sm"></i></span>
                         <input type="text" id="login-username" required placeholder="admin" class="w-full pl-10 pr-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:border-islamic-emerald text-sm transition">
                     </div>
                 </div>
                 <div class="space-y-1">
-                    <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Password</label>
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Kata Sandi (Password)</label>
                     <div class="relative">
                         <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400"><i class="fas fa-key text-sm"></i></span>
                         <input type="password" id="login-password" required placeholder="••••••••" class="w-full pl-10 pr-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:border-islamic-emerald text-sm transition">
@@ -347,7 +347,7 @@
                                 <input type="text" id="adm-m-misi" required class="w-full mt-1 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-islamic-emerald">
                             </div>
                         </div>
-                        <button type="submit" class="bg-islamic-emerald hover:bg-islamic-green text-white font-bold px-6 py-3 rounded-xl text-sm transition">Simpan Perubahan</button>
+                        <button type="submit" class="bg-islamic-emerald hover:bg-islamic-green text-white font-bold px-6 py-3 rounded-xl text-sm transition">Simpan Perubahan ke Spreadsheet</button>
                     </form>
                 </div>
             </div>
@@ -559,7 +559,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
                     <div>
                         <h3 class="text-2xl font-black text-slate-900">Laporan Keuangan & Kas (4 Kategori)</h3>
-                        <p class="text-sm text-slate-500">Pencatatan saldo awal, pemasukan, dan pengeluaran Kas Masjid Asy-Syifa.</p>
+                        <p class="text-sm text-slate-500">Pencatatan saldo awal, pemasukan, dan pengeluaran Kas Masjid Jami Asy-Syifa.</p>
                     </div>
                     <button onclick="openCrudModal('kas')" class="bg-islamic-emerald hover:bg-islamic-green text-white font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 transition shrink-0">
                         <i class="fas fa-plus"></i> Catat Transaksi Baru
@@ -658,13 +658,13 @@
                 { id: "2", nama: "Ust. H. Rahmat Hidayat", jabatan: "Wakil Ketua DKM", no_hp: "0813-9876-5432", alamat: "Ujung Berung", foto_url: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80" }
             ],
             quran_hadits: [
-                { id: "1", tipe: "Quran", referensi_surat: "QS. At-Tawbah: 18", teks_arab: "إِنَّمَا يَعْمُرُ مَسَاجِدَ اللَّهِ mَنْ آمَنَ بِاللَّهِ وَالْيَوْمِ الْآخِرِ", terjemahan: "Hanya yang memakmurkan masjid-masjid Allah ialah orang-orang yang beriman kepada Allah dan Hari kemudian." }
+                { id: "1", tipe: "Quran", referensi_surat: "QS. At-Tawbah: 18", teks_arab: "إِنَّمَا يَعْمُرُ مَسَاجِدَ اللَّهِ مَنْ آمَنَ بِاللَّهِ وَالْيَوْمِ الْآخِرِ", terjemahan: "Hanya yang memakmurkan masjid-masjid Allah ialah orang-orang yang beriman kepada Allah dan Hari kemudian." }
             ],
             running_text: [
                 { id: "1", pesan: "Selamat datang di SIM Masjid Jami Asy-Syifa Bandung.", aktif: "Aktif" }
             ],
             jadwal_shalat: [
-                { id: "1", tanggal: "2026-06-30", imsak: "04:26", subuh: "04:36", dzuhur: "11:52", ashar: "15:13", maghrib: "17:48", isya: "19:01", jeda_iqamah: "10" }
+                { id: "1", tanggal: "2026-06-30", imsak: "04:26", subuh: "04:36", dzuhur: "11:52", ashar: "15:13", maghrib: "17:48", isya: "19:01", jeda_subuh: "10", jeda_dzuhur: "10", jeda_ashar: "10", jeda_maghrib: "10", jeda_isya: "10" }
             ],
             kegiatan: [
                 { id: "1", nama_event: "Kajian Rutin Ahad Subuh", tanggal: "2026-07-05", waktu: "05:00 - 06:30 WIB", pembicara: "Ust. Dr. Abdul Rahman", lokasi: "Ruang Utama Masjid" }
@@ -979,13 +979,20 @@
             renderPublicRunning();
         }
 
+        // Definisi lengkap renderPublicRunning yang sebelumnya hilang
         function renderPublicRunning() {
-            const banner = document.getElementById('running-text');
-            const activeTexts = state.running_text.filter(t => t.aktif === 'Aktif').map(t => t.pesan);
+            const marquee = document.getElementById('running-text');
+            if (!marquee) return;
+            
+            // Filter running text where aktif === "Aktif"
+            const activeTexts = state.running_text
+                .filter(item => item.aktif === 'Aktif')
+                .map(item => item.pesan);
+                
             if (activeTexts.length > 0) {
-                banner.innerText = activeTexts.join('  •  ');
+                marquee.innerText = activeTexts.join('   ✦   ');
             } else {
-                banner.innerText = 'Selamat Datang di Masjid Jami Asy-Syifa Ujungberung Bandung. Mari makmurkan masjid kita bersama.';
+                marquee.innerText = 'Selamat datang di SIM Masjid Jami Asy-Syifa Bandung. Pengumuman terupdate akan berjalan di sini.';
             }
         }
 
@@ -1002,7 +1009,9 @@
                         <td class="p-4 font-mono text-slate-600">${item.ashar}</td>
                         <td class="p-4 font-mono text-slate-600">${item.maghrib}</td>
                         <td class="p-4 font-mono text-slate-600">${item.isya}</td>
-                        <td class="p-4 text-center font-bold text-emerald-700">${item.jeda_iqamah} mnt</td>
+                        <td class="p-4 text-center text-xs font-semibold text-emerald-800 bg-emerald-50 rounded-xl">
+                           S:${item.jeda_subuh || '10'}m | D:${item.jeda_dzuhur || '10'}m | A:${item.jeda_ashar || '10'}m | M:${item.jeda_maghrib || '10'}m | I:${item.jeda_isya || '10'}m
+                        </td>
                         <td class="p-4 text-center">
                             <div class="flex items-center justify-center gap-2">
                                 <button onclick="editCrudItem('shalat', '${item.id}')" class="text-blue-600 hover:bg-blue-50 p-2 rounded-xl transition"><i class="fas fa-edit"></i></button>
@@ -1069,11 +1078,11 @@
 
             const activeList = [
                 { name: 'Imsak', time: timings.Imsak, icon: 'fa-cloud-moon', badge: '10 Mnt sblm Subuh' },
-                { name: 'Subuh', time: timings.Subuh, icon: 'fa-feather', badge: `Iqamah: ${override ? override.jeda_iqamah : '10'}m` },
-                { name: 'Dzuhur', time: timings.Dzuhur, icon: 'fa-sun', badge: `Iqamah: ${override ? override.jeda_iqamah : '10'}m` },
-                { name: 'Ashar', time: timings.Ashar, icon: 'fa-cloud-sun', badge: `Iqamah: ${override ? override.jeda_iqamah : '10'}m` },
-                { name: 'Maghrib', time: timings.Maghrib, icon: 'fa-moon', badge: `Iqamah: ${override ? override.jeda_iqamah : '10'}m` },
-                { name: 'Isya', time: timings.Isya, icon: 'fa-star-and-crescent', badge: `Iqamah: ${override ? override.jeda_iqamah : '10'}m` }
+                { name: 'Subuh', time: timings.Subuh, icon: 'fa-feather', badge: `Iqamah: ${override ? (override.jeda_subuh || '10') : '10'}m` },
+                { name: 'Dzuhur', time: timings.Dzuhur, icon: 'fa-sun', badge: `Iqamah: ${override ? (override.jeda_dzuhur || '10') : '10'}m` },
+                { name: 'Ashar', time: timings.Ashar, icon: 'fa-cloud-sun', badge: `Iqamah: ${override ? (override.jeda_ashar || '10') : '10'}m` },
+                { name: 'Maghrib', time: timings.Maghrib, icon: 'fa-moon', badge: `Iqamah: ${override ? (override.jeda_maghrib || '10') : '10'}m` },
+                { name: 'Isya', time: timings.Isya, icon: 'fa-star-and-crescent', badge: `Iqamah: ${override ? (override.jeda_isya || '10') : '10'}m` }
             ];
 
             shalatGrid.innerHTML = '';
@@ -1288,7 +1297,7 @@
             let totalOut = 0;
 
             state.kas_masjid.forEach(item => {
-                const nominal = parseFloat(item.nominal);
+                const nominal = parseFloat(item.nominal) || 0;
                 let isPemasukan = false;
                 let badgeStyle = '';
 
@@ -1392,7 +1401,11 @@
                 { id: 'ashar', label: 'Ashar', type: 'text', placeholder: '15:13' },
                 { id: 'maghrib', label: 'Maghrib', type: 'text', placeholder: '17:48' },
                 { id: 'isya', label: 'Isya', type: 'text', placeholder: '19:01' },
-                { id: 'jeda_iqamah', label: 'Jeda Iqamah (Menit)', type: 'number', placeholder: '10' }
+                { id: 'jeda_subuh', label: 'Jeda Iqamah Subuh (Menit)', type: 'number', placeholder: '10' },
+                { id: 'jeda_dzuhur', label: 'Jeda Iqamah Dzuhur (Menit)', type: 'number', placeholder: '10' },
+                { id: 'jeda_ashar', label: 'Jeda Iqamah Ashar (Menit)', type: 'number', placeholder: '10' },
+                { id: 'jeda_maghrib', label: 'Jeda Iqamah Maghrib (Menit)', type: 'number', placeholder: '10' },
+                { id: 'jeda_isya', label: 'Jeda Iqamah Isya (Menit)', type: 'number', placeholder: '10' }
             ],
             kegiatan: [
                 { id: 'nama_event', label: 'Nama Kegiatan / Kajian', type: 'text', placeholder: 'Cth: Kajian Bulanan PHBI' },
@@ -1592,7 +1605,7 @@
             renderPublicMasjidProfile();
             renderPublicStruktur();
             renderPublicQuran();
-            renderPublicRunning();
+            renderPublicRunning(); // <--- Sekarang terdefinisi dengan aman!
             renderPublicShalat();
             renderPublicKegiatan();
             renderPublicPengumuman();
