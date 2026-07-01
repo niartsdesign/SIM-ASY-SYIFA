@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SIM Asy-Syifa - Sistem Informasi Masjid</title>
+    <title>SIM Asy-Syifa - Sistem Informasi Masjid Untuk Jamaah</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome Icons -->
@@ -263,7 +263,7 @@
                     <i class="fas fa-lock"></i>
                 </div>
                 <h3 class="text-2xl font-black text-slate-900">Portal Admin DKM</h3>
-                <p class="text-slate-500 text-sm">Masuk untuk mengubah data secara langsung ke Google Spreadsheet</p>
+                <p class="text-slate-500 text-sm">Masuk untuk pemutakhiran data</p>
             </div>
             <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
                 <div class="space-y-1">
@@ -315,7 +315,7 @@
                 <button onclick="switchAdminTab('adm-khotib')" id="btn-adm-khotib" class="adm-tab-btn w-full px-4 py-3 rounded-xl flex items-center gap-3 text-sm font-semibold hover:bg-slate-800/60 hover:text-white transition text-left"><i class="fas fa-microphone w-5"></i> Jadwal Khotib</button>
             </nav>
             <div class="p-4 border-t border-slate-800 text-center text-xs text-slate-500">
-                Tersambung ke Google Spreadsheet
+                Tersambung ke Database
             </div>
         </aside>
 
@@ -347,7 +347,7 @@
                                 <input type="text" id="adm-m-misi" required class="w-full mt-1 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-islamic-emerald">
                             </div>
                         </div>
-                        <button type="submit" class="bg-islamic-emerald hover:bg-islamic-green text-white font-bold px-6 py-3 rounded-xl text-sm transition">Simpan Perubahan ke Spreadsheet</button>
+                        <button type="submit" class="bg-islamic-emerald hover:bg-islamic-green text-white font-bold px-6 py-3 rounded-xl text-sm transition">Simpan Perubahan</button>
                     </form>
                 </div>
             </div>
@@ -834,11 +834,11 @@
 
             if (isGasEnvironment()) {
                 google.script.run.withSuccessHandler(() => {
-                    showToast('Profil Masjid tersimpan permanen di Google Spreadsheet!');
+                    showToast('Profil Masjid sudah tersimpan!');
                     renderPublicMasjidProfile();
                 }).saveProfileData(state.masjid_profile);
             } else {
-                showToast('Profil Masjid berhasil dimutakhirkan (Simulasi).');
+                showToast('Profil Masjid berhasil dimutakhirkan');
                 renderPublicMasjidProfile();
             }
         }
@@ -1528,7 +1528,7 @@
                     }).createData(stateKey, payload);
                 } else {
                     state[stateKey].push(payload);
-                    showToast('Data berhasil ditambahkan (Simulasi).');
+                    showToast('Data berhasil ditambahkan');
                     switchAdminTab(currentActiveAdminTab);
                 }
             } else {
@@ -1543,7 +1543,7 @@
                     }).updateData(stateKey, payload);
                 } else {
                     if (index !== -1) state[stateKey][index] = payload;
-                    showToast('Data berhasil diubah (Simulasi).');
+                    showToast('Data berhasil diubah');
                     switchAdminTab(currentActiveAdminTab);
                 }
             }
@@ -1557,7 +1557,7 @@
         function deleteCrudItem(target, id) {
             showConfirm(
                 'Konfirmasi Hapus Data', 
-                `Apakah Anda yakin ingin menghapus data ini dari database Spreadsheet secara permanen?`, 
+                `Apakah Anda yakin ingin menghapus data ini secara permanen?`, 
                 () => {
                     const stateKey = stateMapping[target];
                     const index = state[stateKey].findIndex(item => item.id.toString() === id.toString());
@@ -1570,7 +1570,7 @@
                         }).deleteData(stateKey, id);
                     } else {
                         if (index !== -1) state[stateKey].splice(index, 1);
-                        showToast('Data berhasil dihapus (Simulasi).');
+                        showToast('Data berhasil dihapus');
                         switchAdminTab(currentActiveAdminTab);
                     }
                 }
@@ -1587,7 +1587,7 @@
                     .withSuccessHandler((liveData) => {
                         if (liveData) {
                             state = liveData;
-                            showToast('Terkoneksi Aman! Database dimuat dari Google Spreadsheet.');
+                            showToast('Database Terkoneksi Aman!');
                             renderAll();
                         }
                     })
